@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0-alpha, experimental] — Chinese movable type preview (branch `feature/chinese-movable-type`)
+### Added
+- `preview/movable/`: browser prototype (typesetting, mirrored blocks, print plan, composition editing, script switch, persistence) with 15 Node tests.
+- `preview/experimental/` mode hub; `tools/build_experimental.py`, `serve_experimental.py`, `test_experimental.py`, `deploy_experimental.py`. Published under `/experimental/`; the accepted reference preview at the root is unchanged.
+### Not verified
+- No Swift build/test and no real-iPhone test. The SwiftUI app has no movable-type implementation yet.
+
 ## [Unreleased] — Reference-fidelity reconstruction (branch `dev-reference-fidelity`)
 ### Changed
 - **Direction corrected**: default experience is now a reconstruction of the reference video, not a typewriter simulator. Round physical keys, bell, return lever etc. remain only in the selectable baseline mode.

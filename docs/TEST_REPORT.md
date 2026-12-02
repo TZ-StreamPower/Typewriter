@@ -4,6 +4,16 @@ Environment of every result below: Windows 11, Node v24.19.0, Python 3.14.7. **N
 
 Legend: **Locally verified** = executed here and the output seen · **Requires macOS validation** · **Planned**.
 
+## Update — branch `feature/chinese-movable-type` (experimental, v0.2.0-alpha)
+
+| Check | Command | Result |
+|---|---|---|
+| Movable-type core, 15 tests | `node --test preview/movable/core.test.js` | 15 pass |
+| Baseline + reference JS tests | `node preview/test/engine.test.js`, `node preview/reference/model.test.js` | pass |
+| Simulated mobile (Chromium + WebKit, touch emulation) | `python tools/test_experimental.py` | 160/160. **Emulation, not an iPhone** |
+
+Requires macOS / real device: everything native, iOS Safari keyboard/IME/audio. Planned: native movable-type port.
+
 ## Update — branch `dev-reference-fidelity`
 
 | Check | Command | Result |

@@ -22,3 +22,4 @@ Thumbs.db
 
 # Standalone preview build output
 dist/
+dist-experimental/

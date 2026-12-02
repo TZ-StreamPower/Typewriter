@@ -11,6 +11,9 @@ A native iOS app that recreates the tactile, mechanical and emotional experience
 ## Reference-fidelity mode (default on `dev-reference-fidelity`)
 The app is being reconstructed from the owner's reference video — a minimal paper + platen rail + capsule/print-head writing screen with the iOS system keyboard and a lamp mode — **not** a full typewriter simulator. The v0.1.0-alpha mechanical typewriter is kept as a baseline mode. Measurements: [docs/REFERENCE_VIDEO_INDEX.md](docs/REFERENCE_VIDEO_INDEX.md).
 
+## Experimental preview (v0.2.0-alpha, branch `feature/chinese-movable-type`)
+Chinese movable-type prototype plus the accepted reference preview behind a mode hub. `python tools/build_experimental.py && python tools/serve_experimental.py 8002` → `http://<LAN-IP>:8002/Typewriter/experimental/`. Public path: `/Typewriter/experimental/`. Browser prototype only; the SwiftUI app has no movable type yet.
+
 ## Windows preview (design validation only)
 Reference-fidelity preview: open `preview/reference/index.html` directly in a browser (no server needed) — tap "+" on the home page, type on your keyboard or the keyboard approximation, tap the lamp icon (6th toolbar icon) for lamp mode. Query options: `?view=editor`, `?mode=dark`, `?demo=text`, `?instant=1`. Screenshots: `python tools/capture_preview.py <tag>` (needs `pip install playwright` + `playwright install chromium`). The baseline preview below is the previous prototype.
 

@@ -1,5 +1,13 @@
 # CLAUDE.md — TYPEWRITER
 
+## Project history & continuation checkpoint
+- `v0.1.0-alpha` (`dev`): mechanical typewriter baseline.
+- Reference fidelity (**accepted by the owner**): source `808884d`, deployed to the Pages root as `gh-pages` `09f16fb`. Remote branches `dev-reference-fidelity` and `archive/reference-fidelity-v0.1.1` point at `808884d`. **Do not alter this preview or those refs.**
+- `feature/chinese-movable-type` = separate experimental iteration → `v0.2.0-alpha`. Browser prototype in `preview/movable/` (mirrored printing blocks, composition, script switch, vertical/horizontal layout, print plan). Experimental hub in `preview/experimental/`, built by `tools/build_experimental.py`, served locally by `tools/serve_experimental.py` (port 8002), published to `/experimental/` only by `tools/deploy_experimental.py` (touches nothing outside `experimental/`).
+- Verified on Windows: 15/15 movable core tests, 160/160 simulated-mobile browser checks (Chromium+WebKit). **Not verified: any Swift build/test, real iPhone Safari.** The SwiftUI app has no movable-type implementation yet.
+- Next: owner enables Pages if still 404; real-iPhone feedback; macOS build of the Swift code; native port of the movable prototype.
+- Rules unchanged: no force-push, no merge to `dev`/`main`, no credentials, `reference-assets/` and `.work/` never committed.
+
 ## REVISED DESIGN DIRECTION (branch `dev-reference-fidelity`) — read first
 The owner rejected the v0.1.0-alpha reading of the reference as "too free". **The goal is high-fidelity reconstruction, not reinterpretation.**
 - Source of truth, highest priority: the original video `reference-assets/original-video/*.mp4`, analysed in `docs/REFERENCE_VIDEO_INDEX.md`. If any older prompt, doc or code conflicts with what is observable in the video, the video wins.
