@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Typewriter — interaction preview (design validation only)</title>
+<style>
+  :root { --paper:#e8c2d3; --ink:#211a21; --cw:8px; --lh:20px; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+  html,body { margin:0; height:100%; background:#121113; color:#ddd; font-family:-apple-system,system-ui,sans-serif; overflow:hidden; }
+  #app { max-width:460px; height:100%; margin:0 auto; display:flex; flex-direction:column; background:#121113; }
+  #bar { height:44px; display:flex; align-items:center; gap:14px; padding:0 14px; font-size:13px; }
+  #bar button { background:none; border:1px solid #444; color:#ccc; border-radius:6px; padding:5px 9px; font:inherit; cursor:pointer; }
+  #bar .sp { flex:1 } #bar label { display:flex; gap:5px; align-items:center }
+  #stage { position:relative; flex:1; min-height:200px; overflow:hidden; }
+  #paper { position:absolute; left:14px; right:14px; top:0; bottom:0; background:var(--paper); border-radius:28px 28px 0 0;
+    box-shadow: inset 0 0 40px rgba(255,255,255,.12); transition: transform .35s ease-in; overflow:hidden; }
+  #paper::before { content:""; position:absolute; inset:0; opacity:.5; pointer-events:none;
+    background-image: radial-gradient(rgba(0,0,0,.35) .6px, transparent .7px), radial-gradient(rgba(0,0,0,.2) .5px, transparent .6px);
+    background-size: 37px 41px, 23px 29px; background-position: 5px 9px, 17px 3px; }
+  #lines { position:absolute; left:0; top:0; width:100%; will-change:transform; }
+  .g { position:absolute; font-family:"American Typewriter","Courier New",monospace; color:var(--ink); text-align:center; width:var(--cw); line-height:var(--lh); }
+  #shade { position:absolute; left:14px; right:14px; height:30px; background:linear-gradient(transparent, rgba(0,0,0,.22)); pointer-events:none; }
+  #rail { position:absolute; left:0; right:0; height:16px; background:linear-gradient(#4d4d4d,#0d0d0d 45%,#1f1f1f); box-shadow:0 3px 5px rgba(0,0,0,.6); }
+  .knob { position:absolute; top:-4px; width:24px; height:24px; border-radius:50%; background:radial-gradient(circle at 35% 30%,#575757,#0f0f0f); }
+  .knob.l{left:2px} .knob.r{right:2px}
+  #carriage { position:absolute; width:58px; height:26px; border-radius:13px; background:linear-gradient(#f0cdd9,#d4aebb);
+    border:1px solid rgba(255,255,255,.5); box-shadow:0 2px 4px rgba(0,0,0,.45); display:flex; gap:5px; align-items:center; justify-content:center; }
+  #carriage i { width:4px; height:4px; border-radius:50%; background:rgba(0,0,0,.55); transition:background .15s }
+  #carriage.bell i { background:orange }
+  #typebar { position:absolute; width:14px; height:34px; }
+  #typebar::before,#typebar::after { content:""; position:absolute; left:1px; right:1px; height:3px; background:rgba(0,0,0,.88); }
+  #typebar::before{top:0} #typebar::after{bottom:0}
+  #typebar b { position:absolute; left:5.6px; width:2.8px; top:3px; bottom:3px; background:rgba(0,0,0,.88); }
+  #kb { padding:10px 4px 14px; display:flex; flex-direction:column; align-items:center; gap:8px; background:#121113; }
+  .row { display:flex; gap:6px; }
+  .key { --s:38px; width:var(--s); height:var(--s); border-radius:50%; position:relative; cursor:pointer; touch-action:none;
+    background:linear-gradient(#9e9a9e,#292729); display:flex; align-items:center; justify-content:center;
+    box-shadow:0 4px 0 #050505, 0 5px 6px rgba(0,0,0,.6); transform:translateY(0); transition:transform .07s, box-shadow .07s; }
+  .key span { width:calc(var(--s) - 6px); height:calc(var(--s) - 6px); border-radius:50%; display:flex; align-items:center; justify-content:center;
+    background:radial-gradient(circle at 38% 30%,#eee6d6,#c7bdad); color:#2b2323; font:700 16px "American Typewriter","Courier New",monospace; }
+  .key.wide { border-radius:19px; } .key.wide span { border-radius:16px; font-size:12px; letter-spacing:.5px; }
+  .key.down { transform:translateY(3.5px); box-shadow:0 1px 0 #050505, 0 1px 2px rgba(0,0,0,.4); }
+  #hint { font-size:11px; color:#777; padding:0 14px 8px; text-align:center; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="bar">
+    <button id="new">New paper</button>
+    <button id="txt">Text</button><button id="png">PNG</button>
+    <span class="sp"></span>
+    <label><input type="checkbox" id="snd" checked>Sound</label>
+    <label><input type="checkbox" id="lock">Lock</label>
+  </div>
+  <div id="stage">
+    <div id="paper"><div id="lines"></div></div>
+    <div id="shade"></div>
+    <div id="rail"><div class="knob l"></div><div class="knob r"></div></div>
+    <div id="typebar"><b></b></div>
+    <div id="carriage"><i></i><i></i><i></i></div>
+  </div>
+  <div id="kb"></div>
+  <div id="hint">Development preview of the native SwiftUI app. Type on your keyboard or click the keys. Serve from the repo root (see README).</div>
+</div>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
