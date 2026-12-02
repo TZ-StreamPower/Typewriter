@@ -19,3 +19,6 @@ __pycache__/
 *.mobileprovision
 .DS_Store
 Thumbs.db
+
+# Standalone preview build output
+dist/
