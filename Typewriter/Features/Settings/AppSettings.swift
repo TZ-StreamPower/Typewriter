@@ -2,12 +2,16 @@ import SwiftUI
 
 /// Where the user is writing: the Western typewriter, or (future) Chinese movable type printing.
 enum WritingMode: String, CaseIterable, Identifiable {
+    /// Reference-fidelity reconstruction (default on branch dev-reference-fidelity).
+    case referenceWriter
+    /// Baseline v0.1.0-alpha prototype, kept for comparison only.
     case mechanicalTypewriter
     case chineseMovableType
     var id: String { rawValue }
     var title: String {
         switch self {
-        case .mechanicalTypewriter: "Typewriter"
+        case .referenceWriter: "Reference writer"
+        case .mechanicalTypewriter: "Classic mechanical (baseline)"
         case .chineseMovableType: "Movable Type (preview)"
         }
     }
@@ -32,7 +36,7 @@ final class AppSettings: ObservableObject {
         hapticsEnabled = defaults.object(forKey: "hapticsEnabled") as? Bool ?? true
         volume = defaults.object(forKey: "volume") as? Double ?? 0.8
         stock = PaperStock(rawValue: defaults.string(forKey: "paperStock") ?? "") ?? .blush
-        mode = WritingMode(rawValue: defaults.string(forKey: "writingMode") ?? "") ?? .mechanicalTypewriter
+        mode = WritingMode(rawValue: defaults.string(forKey: "writingMode") ?? "") ?? .referenceWriter
         if let d = defaults.data(forKey: "pageSetup"), let p = try? JSONDecoder().decode(PageSetup.self, from: d) {
             page = p.validated()
         } else {
