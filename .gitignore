@@ -1,0 +1,21 @@
+# Reference materials: owner-supplied, licence unknown -> never commit
+reference-assets/
+.work/
+# Build / tooling output
+build/
+DerivedData/
+*.xcodeproj/
+*.xcworkspace/xcuserdata/
+xcuserdata/
+.build/
+.swiftpm/
+node_modules/
+__pycache__/
+*.pyc
+# Secrets & OS junk
+.env
+.env.*
+*.p12
+*.mobileprovision
+.DS_Store
+Thumbs.db
