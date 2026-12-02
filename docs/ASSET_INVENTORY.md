@@ -13,6 +13,14 @@ Inspected 2026-12-02. 45 files under `reference-assets/` (all inside `PinkTypewr
 | `.../AppIcon.png` | Image | 40 KB | 1024², opaque. | Unknown |
 | `PinkTypewriter.xcodeproj`, `scripts/`, `.vscode/`, `*.md`, `*.json` | Config/docs | — | Hand-generated pbxproj, VS Code tasks, notes. | n/a |
 
+### A2. Added on 2026-12-02
+
+| Path | Notes | Licence status |
+|---|---|---|
+| `reference-assets/original-video/98aed33ffe823c8381f35dde8c6b8bb5.mp4` | Supplied as the "original video". SHA-256 identical to `PinkTypewriter/docs/reference/reference.mp4` (same 8,129,573 bytes) — it is the same footage, not new material. | Unknown / presumed third-party |
+
+Derived working files (frames, 30 fps strips, comparison images) are written to `.work/` and git-ignored; they contain third-party footage and must not be published.
+
 ## B. Not present (checked)
 
 Photographs, textures, fonts (the earlier code references system fonts *American Typewriter*, *Georgia*), animation files (Rive/Lottie), 3D assets, separate sound for bell/carriage/paper. **No Rive source** even though the video's source-platform group is Rive-related; this is not evidence that Rive was used.

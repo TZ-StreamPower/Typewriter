@@ -4,7 +4,19 @@ Environment of every result below: Windows 11, Node v24.19.0, Python 3.14.7. **N
 
 Legend: **Locally verified** = executed here and the output seen · **Requires macOS validation** · **Planned**.
 
-## Locally verified
+## Update — branch `dev-reference-fidelity`
+
+| Check | Command | Result |
+|---|---|---|
+| Reference wrap/ink model (JS) — 7 tests | `node --test preview/reference/model.test.js` | 7 pass. Includes the measured wrap points of the footage |
+| All JS tests (baseline engine 17 + reference 7) | `node --test preview/test/engine.test.js preview/reference/model.test.js` | 24 pass, 0 fail |
+| Swift syntax, 32 files | `python -I tools/check_swift_syntax.py` | 0 parse errors (syntax only) |
+| Browser preview renders without page errors at 375×812, 390×844, 393×852, 430×932, 768×1024 | `python tools/capture_preview.py <tag> reference` (Playwright, Chromium) | Ran 5 times; no console/page errors; screenshots produced |
+| Visual comparison against reference frames | `python tools/compare_preview.py <tag>` | **4 genuine refinement cycles** performed by eye on 393×852 (typing + lamp states) plus a montage of the other viewports. Qualitative only: layout proportions (paper top, rail, toolbar, keyboard top) agree to within a few percent; colours, ink and cone shape are approximations |
+
+Not verified in this update: **animation timing in the browser** (screenshots are static; the hop/step/feed/lamp durations are implemented from the measurements but were not recorded and compared as video); real touch devices and Safari/WebKit; the key-preview bubble; the home→editor transition; everything native (compile, XCTest incl. `ReferenceTests.swift`, system keyboard behaviour, IME composition, lamp performance, device layout). The earlier baseline results below still apply to the baseline mode.
+
+## Locally verified (baseline v0.1.0-alpha)
 
 | Check | Command | Result |
 |---|---|---|

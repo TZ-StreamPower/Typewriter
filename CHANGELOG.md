@@ -1,5 +1,16 @@
 # Changelog
 
+## [Unreleased] — Reference-fidelity reconstruction (branch `dev-reference-fidelity`)
+### Changed
+- **Direction corrected**: default experience is now a reconstruction of the reference video, not a typewriter simulator. Round physical keys, bell, return lever etc. remain only in the selectable baseline mode.
+### Added
+- `docs/REFERENCE_VIDEO_INDEX.md`: timestamped, measured analysis (30 fps keystroke motion, 0.25–0.30 s lamp transition, geometry, colours, observed/inferred/unknown split).
+- `preview/reference/`: interactive browser reconstruction (home, editor, 21-column word wrap, hopping print head, capsule steps, lamp cone following the head, floating toolbar, iOS-style keyboard approximation) + 7 Node tests.
+- `tools/capture_preview.py`, `tools/compare_preview.py`: Playwright screenshots at 5 viewports and local side-by-side comparison (output stays in git-ignored `.work/`).
+- Native `Features/ReferenceWriter` (default mode): hidden `UITextView` for the system keyboard/IME, Canvas-drawn text with ink variation, measured metrics, lamp cone, `WrappedText`, `PageRepository`, Swift tests (not yet run).
+### Docs
+- CLAUDE.md revised; REFERENCE_ANALYSIS / INTERACTION_ANALYSIS marked superseded; ASSET_INVENTORY notes the "original" video is byte-identical to the earlier reference.
+
 ## [0.1.0-alpha] — Mechanical Typewriter Prototype (unreleased, local `dev` branch)
 ### Added
 - Native SwiftUI project (XcodeGen), iOS 17+, iPhone + iPad.

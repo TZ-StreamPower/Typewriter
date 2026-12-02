@@ -78,3 +78,20 @@ Known limitations to resolve in Milestone 3: iOS exposes no public API to query 
 ## Hardware keyboard
 
 An invisible first-responder `UIView` implements `pressesBegan`; Command/Control chords pass through. Not exposed: key-up animation for hardware presses beyond the engine's timed `keyUp`.
+
+## Reference-fidelity mode (branch `dev-reference-fidelity`, default)
+
+```
+Features/ReferenceWriter/
+  ReferenceMetrics.swift      measured geometry (u = width/393), palette, paper & lamp-cone shapes
+  ReferenceWriterModel.swift  text, layout, caret, animation channels, pages, lamp, keyboard height
+  ReferenceTextInput.swift    hidden UITextView = system keyboard + IME + selection (input sink only)
+  ReferenceWriterScreen.swift paper, rail, capsule + hopping head, header, toolbar pill, home
+Core/Printing/WrappedText.swift     21-column word-wrap layout + InkProfile   (Foundation only; JS mirror tested)
+Core/Persistence/PageRepository.swift  text pages, atomic JSON + .bak          (Foundation only)
+```
+
+* Text is **drawn** (Canvas) from the model, not by the UITextView, so ink variation is possible; the hidden UITextView keeps every system input capability. Marked (IME) text is never altered, and the 3,000-grapheme limit is enforced without splitting clusters.
+* `Canvas` is not animatable: the paper feed, carriage step, head hop and lamp-cone motion are animated through `offset`/`position` of static layers.
+* The baseline typewriter (`Features/MechanicalTypewriter`, `Core/Printing/TypewriterEngine`) is untouched and selectable from the toolbar's last icon (provisional) or Settings. Audio/haptic engines are reused only for a light haptic tick; no audio in this mode because none can be extracted from the footage.
+* Browser mirror: `preview/reference/` (`model.js` ↔ `WrappedText.swift`; `app.js` layout ↔ `ReferenceMetrics`).

@@ -1,5 +1,7 @@
 # Reference Analysis
 
+> **SUPERSEDED in part (2026-12-02, branch `dev-reference-fidelity`).** The detailed, measured analysis is now `docs/REFERENCE_VIDEO_INDEX.md`. This first-pass report under-read the footage: it described the paper as inset with small rounded corners, assumed the layout was a fixed fraction of the screen, treated the lamp mode as a "heart" to defer, and let the design drift toward a physical typewriter. Corrections: the paper is nearly full width with tall elliptical shoulders; the rail rises from ≈62 % to ≈46 % of the screen height when the keyboard opens; text wraps at 21 columns; the print head hops ≈18 u per keystroke; the lamp light is a V-shaped cone with its apex on the head; the keyboard is the system keyboard. The sections below are kept for history.
+
 Source: `reference-assets/PinkTypewriter/` (owner-supplied; **not committed**, licence unknown — see `ASSET_INVENTORY.md`).
 
 Method: file inventory; video probed with FFmpeg (bundled via the `imageio-ffmpeg` Python package); a 4×4 contact sheet (one frame per 3 s) and a 10 fps crop around the carriage were extracted into `.work/` (git-ignored) and inspected by eye; the two supplied stills were viewed; the existing Swift source and its docs were read.

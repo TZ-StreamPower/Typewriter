@@ -1,5 +1,7 @@
 # Interaction Analysis
 
+> **SUPERSEDED (2026-12-02).** See `docs/REFERENCE_VIDEO_INDEX.md` for measured timings (keystroke hop ≈0.10–0.13 s, carriage step ≈0.09 s, lamp transition ≈0.25–0.30 s). The "Interaction model adopted for TYPEWRITER" table below describes the **baseline** mechanical typewriter only, not the reference-fidelity mode.
+
 Timeline from a 16-frame contact sheet (frame *n* ≈ 3·n s) plus a 10 fps strip at ~17 s. **[O]** observed, **[I]** inferred.
 
 ## Observed sequence (reference video)

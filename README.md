@@ -8,7 +8,12 @@ A native iOS app that recreates the tactile, mechanical and emotional experience
 `Typewriter/` Swift sources · `Tests/` XCTest · `preview/` browser design preview · `tools/` sound generator and syntax checker · `docs/` specs · `project.yml` XcodeGen.
 `reference-assets/` (owner-supplied references) is intentionally **not tracked**.
 
+## Reference-fidelity mode (default on `dev-reference-fidelity`)
+The app is being reconstructed from the owner's reference video — a minimal paper + platen rail + capsule/print-head writing screen with the iOS system keyboard and a lamp mode — **not** a full typewriter simulator. The v0.1.0-alpha mechanical typewriter is kept as a baseline mode. Measurements: [docs/REFERENCE_VIDEO_INDEX.md](docs/REFERENCE_VIDEO_INDEX.md).
+
 ## Windows preview (design validation only)
+Reference-fidelity preview: open `preview/reference/index.html` directly in a browser (no server needed) — tap "+" on the home page, type on your keyboard or the keyboard approximation, tap the lamp icon (6th toolbar icon) for lamp mode. Query options: `?view=editor`, `?mode=dark`, `?demo=text`, `?instant=1`. Screenshots: `python tools/capture_preview.py <tag>` (needs `pip install playwright` + `playwright install chromium`). The baseline preview below is the previous prototype.
+
 ```bash
 python -m http.server 8000                 # run from the repository root
 # open http://localhost:8000/preview/      (serving from the root lets it load ../Typewriter/Resources/Sounds)
