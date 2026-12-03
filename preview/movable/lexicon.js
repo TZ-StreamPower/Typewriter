@@ -16,8 +16,8 @@
   // [pinyin syllables joined by space, simplified, traditional]
   const WORDS = `ni hao|你好|你好;xie xie|谢谢|謝謝;zhong guo|中国|中國;han zi|汉字|漢字;huo zi|活字|活字;yin shua|印刷|印刷;zhong wen|中文|中文;shu fa|书法|書法;bi mo|笔墨|筆墨;zhi mo|纸墨|紙墨;mu tou|木头|木頭;chun tian|春天|春天;xia tian|夏天|夏天;qiu tian|秋天|秋天;dong tian|冬天|冬天;ming tian|明天|明天;jin tian|今天|今天;zuo tian|昨天|昨天;tian qi|天气|天氣;yue liang|月亮|月亮;tai yang|太阳|太陽;xing xing|星星|星星;peng you|朋友|朋友;xi huan|喜欢|喜歡;kuai le|快乐|快樂;ping an|平安|平安;wan an|晚安|晚安;zao an|早安|早安;shi jie|世界|世界;sheng huo|生活|生活;meng xiang|梦想|夢想;ming bai|明白|明白;xue xi|学习|學習;du shu|读书|讀書;xie zi|写字|寫字;wen zi|文字|文字;wen hua|文化|文化;li shi|历史|歷史;gu shi|故事|故事;shi hou|时候|時候;zhi dao|知道|知道;zi ji|自己|自己;wo men|我们|我們;ni men|你们|你們;ta men|他们|他們;shen me|什么|什麼;da jia|大家|大家;mei li|美丽|美麗;an jing|安静|安靜;wen rou|温柔|溫柔;tou fa|头发|頭髮;fa zhan|发展|發展;fa xian|发现|發現;tu shu|图书|圖書;shan shui|山水|山水;feng jing|风景|風景;hua duo|花朵|花朵;deng guang|灯光|燈光;wan shang|晚上|晚上;zao shang|早上|早上;shi guang|时光|時光;yong yuan|永远|永遠;xi wang|希望|希望;hui yi|回忆|回憶;gan dong|感动|感動;xin qing|心情|心情;kai xin|开心|開心;chun feng|春风|春風;qiu yu|秋雨|秋雨;ming yue|明月|明月;hai yang|海洋|海洋;shang hai|上海|上海;bei jing|北京|北京;nan jing|南京|南京;xi an|西安|西安;tian an men|天安门|天安門;yi er san|一二三|一二三;san shi|三十|三十;shi yi|十一|十一;yi qi|一起|一起;zhen de|真的|真的;hao de|好的|好的;mei you|没有|沒有;ke yi|可以|可以;xian zai|现在|現在;wei shen me|为什么|為什麼;xiang nian|想念|想念;ai ni|爱你|愛你;xin nian kuai le|新年快乐|新年快樂`;
 
-  const PUNCT_H = { s: '，。、！？：；“”‘’（）…—', t: '，。、！？：；「」『』（）…—' };
-  const PUNCT_V = { s: '，。、！？：；﹁﹂﹃﹄︵︶…︱', t: '，。、！？：；﹁﹂﹃﹄︵︶…︱' };   // vertical presentation forms (U+FE41..FE44, FE35/36, FE31)
+  const PUNCT_H = { s: '，。、！？：；“”‘’（）《》…—', t: '，。、！？：；「」『』（）《》…—' };
+  const PUNCT_V = { s: '︐︒︑︕︖︓︔﹁﹂﹃﹄︵︶︽︾︙︱', t: '︐︒︑︕︖︓︔﹁﹂﹃﹄︵︶︽︾︙︱' };   // vertical presentation forms (U+FE10..FE19, U+FE31..FE44)
 
   const syllables = {};              // syl -> [chars]
   SYL.split('|').forEach((e) => { const i = e.indexOf(':'); syllables[e.slice(0, i)] = Array.from(e.slice(i + 1)); });

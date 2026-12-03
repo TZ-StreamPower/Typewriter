@@ -132,3 +132,24 @@ test('persistence round-trips and survives corrupt / hostile data', () => {
   assert.ok(MT.save(st, c)); assert.equal(MT.load(st).text, c.text);
   assert.equal(MT.save({ setItem() { throw new Error('quota'); } }, c), false); assert.equal(MT.load({ getItem() { throw new Error('x'); } }).blocks.length, 0);
 });
+
+test('vertical punctuation: direction toggle converts quotes, brackets, ellipsis, dash and stops cleanly', () => {
+  const c = new MT.Composition({ script: 's', dir: 'h' });
+  c.insertMany(0, ['“', '春', '风', '”', '，', '（', '一', '）', '…', '—', '。']);
+  c.setDir('v');
+  assert.equal(c.text, '﹁春风﹂︐︵一︶︙︱︒');
+  c.setDir('h');
+  assert.equal(c.text, '“春风”，（一）…—。');
+  c.setScript('t');
+  assert.equal(c.text, '「春風」，（一）…—。');
+  c.setDir('v');
+  assert.equal(c.text, '﹁春風﹂︐︵一︶︙︱︒');
+  c.undo();
+  assert.equal(c.dir, 'v'); // undo restores block array; script/dir conversions stay consistent
+  assert.equal(MT.convertPunct('「', 'v', 't'), '﹁');
+  assert.equal(MT.convertPunct('﹁', 'h', 't'), '「');
+  assert.equal(MT.convertPunct('﹁', 'h', 's'), '“');
+  assert.equal(MT.convertPunct('，', 'v', 's'), '︐');
+  assert.equal(MT.convertPunct('…', 'v', 's'), '︙');
+  assert.equal(MT.convertPunct('—', 'v', 's'), '︱');
+});

@@ -44,24 +44,35 @@
   const SERIF = { s: '"Songti SC","STSong","Noto Serif CJK SC","Noto Serif SC","Source Han Serif SC","SimSun","Songti TC",serif', t: '"Songti TC","STSong","Noto Serif CJK TC","Noto Serif TC","Source Han Serif TC","PMingLiU","MingLiU","SimSun",serif' };
   const serifFor = (script) => SERIF[script === 't' ? 't' : 's'];
 
-  /** Rice-paper surface on a canvas: warm base, soft mottling, scattered fibres. Deterministic. */
+  /** Rice-paper surface on a canvas: warm base, soft mottling, bamboo-laid lines, scattered fibres. Deterministic. */
   function paperSurface(g, w, h, seed) {
     g.fillStyle = '#efe6d2'; g.fillRect(0, 0, w, h);
     const lw = 48, lo = document.createElement('canvas'); lo.width = lo.height = lw;       // mottling at low resolution, upscaled smoothly
     const lg = lo.getContext('2d'), li = lg.createImageData(lw, lw);
     for (let y = 0; y < lw; y++) for (let x = 0; x < lw; x++) {
       const n = fbm(x / 9, y / 9, seed) - 0.5, i = (y * lw + x) * 4;
-      if (n > 0) { li.data[i] = 255; li.data[i + 1] = 250; li.data[i + 2] = 236; li.data[i + 3] = n * 0.9 * 255; }
-      else { li.data[i] = 150; li.data[i + 1] = 120; li.data[i + 2] = 70; li.data[i + 3] = -n * 0.45 * 255; }
+      if (n > 0) { li.data[i] = 255; li.data[i + 1] = 250; li.data[i + 2] = 236; li.data[i + 3] = n * 0.95 * 255; }
+      else { li.data[i] = 148; li.data[i + 1] = 118; li.data[i + 2] = 68; li.data[i + 3] = -n * 0.5 * 255; }
     }
     lg.putImageData(li, 0, 0); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(lo, 0, 0, w, h);
+    // Faint Xuanzhi bamboo-screen laid lines
+    g.save();
+    g.strokeStyle = 'rgba(130,100,60,0.04)'; g.lineWidth = Math.max(0.7, w / 900);
+    const step = Math.max(4, Math.round(w / 110));
+    for (let y = step; y < h; y += step) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
+    g.strokeStyle = 'rgba(130,100,60,0.032)';
+    for (let x = w / 8; x < w; x += w / 6) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); }
+    g.restore();
     g.lineWidth = 0.6;
-    const nFib = Math.round(w * h / 900);
+    const nFib = Math.round(w * h / 820);
     for (let i = 0; i < nFib; i++) {
       const x = MT.hash(seed + i * 3) * w, y = MT.hash(seed + i * 3 + 1) * h, a = MT.hash(seed + i * 3 + 2) * Math.PI, len = 4 + MT.hash(seed + i) * 14;
-      g.strokeStyle = MT.hash(seed + i * 5) > 0.5 ? 'rgba(255,252,240,0.55)' : 'rgba(140,110,70,0.16)';
+      g.strokeStyle = MT.hash(seed + i * 5) > 0.5 ? 'rgba(255,252,240,0.58)' : 'rgba(140,110,70,0.17)';
       g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a) * len * 0.5 + 2, y + Math.sin(a) * len * 0.5 - 2, x + Math.cos(a) * len, y + Math.sin(a) * len); g.stroke();
     }
+    const vig = g.createRadialGradient(w * 0.5, h * 0.5, w * 0.34, w * 0.5, h * 0.5, w * 0.74);
+    vig.addColorStop(0, 'rgba(0,0,0,0)'); vig.addColorStop(1, 'rgba(105,80,45,0.09)');
+    g.fillStyle = vig; g.fillRect(0, 0, w, h);
   }
 
   /** Draw the finished print (reading orientation, upright glyphs). `plan` comes from MT.plan(); canvas is square. Returns the canvas. */
@@ -75,8 +86,9 @@
       if (!p.ch) return;
       const S = off2.width; og.clearRect(0, 0, S, S); og.globalCompositeOperation = 'source-over';
       og.save(); og.translate(S / 2 + p.dx * cell, S / 2 + p.dy * cell); og.rotate(p.rot);
+      if (opts.dir === 'v' && (p.ch === '…' || p.ch === '—')) og.rotate(Math.PI / 2);
       og.font = `${Math.round(cell * 0.8)}px ${serifFor(opts.script)}`; og.textAlign = 'center'; og.textBaseline = 'middle';
-      og.fillStyle = '#17120f'; og.shadowColor = 'rgba(23,18,15,0.55)'; og.shadowBlur = cell * 0.035;   // ink bleeds slightly into the fibres
+      og.fillStyle = '#17120f'; og.shadowColor = 'rgba(23,18,15,0.58)'; og.shadowBlur = cell * 0.04;   // ink bleeds slightly into the fibres
       og.fillText(p.ch, 0, cell * 0.04); og.restore();
       // imperfect transfer: erase blotches and fibre-gaps, more where ink / pressure were low
       og.globalCompositeOperation = 'destination-out'; og.shadowBlur = 0;

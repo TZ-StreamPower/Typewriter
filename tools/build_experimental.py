@@ -21,7 +21,7 @@ ALLOWED = {".html", ".css", ".js", ".wav", ".txt"}
 LINK_CSS = ("<style>#modes{position:fixed;left:max(14px,env(safe-area-inset-left));top:calc(env(safe-area-inset-top) + 10px);z-index:50;display:none;"
             "font:11px -apple-system,Helvetica,Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.55);text-decoration:none;padding:10px 6px}"
             "#screen.home+#modes{display:block}</style>")
-LINK_HTML = '<a id="modes" href="../" aria-label="Back to modes">&lsaquo; Modes</a>'
+LINK_HTML = '<a id="modes" href="../" aria-label="Back to Studio">&lsaquo; Studio</a>'
 
 
 def main() -> int:

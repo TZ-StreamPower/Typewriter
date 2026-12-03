@@ -44,15 +44,34 @@ def run(pw, engine, w, h):
     page.goto(BASE)
     page.wait_for_selector("a.west")
     check(f"{tag} modes: two entries", page.locator("main a").count() == 2)
+    page.click("#openStudioArch")
+    page.wait_for_selector("#studioArch:not([hidden])")
+    check(f"{tag} studio archive drawer opens", page.locator("#studioArch").is_visible())
+    page.click("#saClose")
     page.screenshot(path=str(SHOTS / f"{tag}-0-modes.png"))
 
-    # --- Western still works (regression) ---
+    # --- Western still works (regression + V3 archive/export/find) ---
     page.click("a.west")
     page.wait_for_selector("#screen")
     check(f"{tag} western url", page.url.endswith("/western/"), page.url)
     check(f"{tag} western home shows modes link", page.locator("#modes").is_visible())
     page.click("#plus")
     page.wait_for_timeout(500)
+    page.evaluate("__ref.type('Hello studio world')")
+    page.wait_for_timeout(200)
+    page.click(".t[data-id='find']")
+    page.fill("#findInput", "studio")
+    page.wait_for_timeout(120)
+    check(f"{tag} western find highlights hit", page.inner_text("#findCount").startswith("1") and page.locator(".g.hit").count() == 6, page.inner_text("#findCount"))
+    page.click("#findClose")
+    page.click("#share")
+    with page.expect_download() as wdl:
+        page.click("[data-export='png']")
+    check(f"{tag} western export png", wdl.value.suggested_filename.endswith(".png"), wdl.value.suggested_filename)
+    page.click(".t[data-id='box']")
+    page.wait_for_timeout(150)
+    check(f"{tag} western archive lists typed page", page.locator("#archList .arch-item").count() >= 1)
+    page.click("#archClose")
     page.screenshot(path=str(SHOTS / f"{tag}-1-western.png"))
     check(f"{tag} western has no errors", not errors, str(errors))
     page.goto(BASE + "western/")
@@ -239,6 +258,19 @@ def run(pw, engine, w, h):
     page.click("[data-p=ink] [data-back]")
     settle(page, "set")
     check(f"{tag} back to typesetting", page.locator("#toInk").is_visible())
+
+    # --- V3 movable archive + vertical punctuation ---
+    page.click("#archiveBtn")
+    page.wait_for_selector("#archive:not([hidden])")
+    check(f"{tag} movable archive lists finished print", page.locator("#archList .arch-item").count() >= 1)
+    page.click("#archClose")
+    page.click("#clear")
+    page.evaluate("__mt.comp.insertMany(0, ['“', '春', '”', '，']); document.querySelector('[data-dir=v]').click();")
+    page.wait_for_timeout(200)
+    check(f"{tag} vertical punctuation converts on dir toggle", texts(page) == "﹁春﹂︐", texts(page))
+    page.click("[data-dir=h]")
+    page.wait_for_timeout(150)
+    check(f"{tag} horizontal punctuation restores on dir toggle", texts(page) == "“春”，", texts(page))
 
     # --- IME composition via CDP (Chromium only) ---
     if engine == "chromium":

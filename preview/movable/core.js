@@ -15,7 +15,7 @@
   const graphemes = (s) => seg ? Array.from(seg.segment(s), (x) => x.segment) : Array.from(s);
   const isHan = (g) => /^\p{Script=Han}$/u.test(g);
   /** Characters a block may carry: Han, CJK punctuation / fullwidth forms, vertical presentation forms, ellipsis, dash, curly quotes. */
-  const isBlockable = (g) => isHan(g) || /^[　-〿︐-︟︰-﹏！-／：-＠—…‘’“”]$/u.test(g);
+  const isBlockable = (g) => isHan(g) || /^[　-〿︐-︟︰-﹏！-／：-＠～·—…‘’“”]$/u.test(g);
 
   // ---------- 1. Input ----------
   const SYLS = new Set(Object.keys(L.syllables));
@@ -70,7 +70,37 @@
     return { commit, buffer, rejected };
   }
 
-  // ---------- 2. Script ----------
+  // ---------- 2. Script & Punctuation Orientation ----------
+  const H2V = {
+    '，': '︐', '。': '︒', '、': '︑', '！': '︕', '？': '︖', '：': '︓', '；': '︔',
+    '“': '﹁', '”': '﹂', '‘': '﹃', '’': '﹄',
+    '「': '﹁', '」': '﹂', '『': '﹃', '』': '﹄',
+    '（': '︵', '）': '︶', '《': '︽', '》': '︾', '〈': '︿', '〉': '﹀', '【': '︻', '】': '︼',
+    '…': '︙', '—': '︱',
+  };
+  const V2H_BASE = {
+    '︐': '，', '︒': '。', '︑': '、', '︕': '！', '︖': '？', '︓': '：', '︔': '；',
+    '︵': '（', '︶': '）', '︽': '《', '︾': '》', '︿': '〈', '﹀': '〉', '︻': '【', '︼': '】',
+    '︙': '…', '︱': '—',
+  };
+  const V2H_Q = {
+    s: { '﹁': '“', '﹂': '”', '﹃': '‘', '﹄': '’' },
+    t: { '﹁': '「', '﹂': '」', '﹃': '『', '﹄': '』' },
+  };
+  const QH_S2T = { '“': '「', '”': '」', '‘': '『', '’': '』' };
+  const QH_T2S = { '「': '“', '」': '”', '『': '‘', '』': '’' };
+  const isPunct = (ch) => !!ch && !isHan(ch) && isBlockable(ch);
+
+  /** Convert punctuation for reading direction ('h' | 'v') and script ('s' | 't'). Han characters pass through unchanged. */
+  function convertPunct(ch, dir, script) {
+    if (!ch || isHan(ch)) return ch;
+    const sc = script === 't' ? 't' : 's';
+    if (dir === 'v') return H2V[ch] || ch;
+    if (V2H_BASE[ch]) return V2H_BASE[ch];
+    if (V2H_Q[sc][ch]) return V2H_Q[sc][ch];
+    return sc === 't' ? (QH_S2T[ch] || ch) : (QH_T2S[ch] || ch);
+  }
+
   /** Display forms of a character in a script. 't' returns every Traditional form (first = default); neutral chars map to themselves. */
   function forms(ch, script) {
     if (script === 't') return (L.s2t[ch] || [ch]).slice();
@@ -78,6 +108,18 @@
   }
   /** Alternatives for swapping a block: all forms of the same underlying character in both scripts, minus the current one. */
   function variants(ch) {
+    if (ch && !isHan(ch)) {
+      const group = [ch, H2V[ch], V2H_BASE[ch], V2H_Q.s[ch], V2H_Q.t[ch], QH_S2T[ch], QH_T2S[ch]].filter(Boolean);
+      const set = new Set();
+      group.forEach((x) => {
+        set.add(x);
+        if (V2H_Q.s[x]) set.add(V2H_Q.s[x]);
+        if (V2H_Q.t[x]) set.add(V2H_Q.t[x]);
+        if (H2V[x]) set.add(H2V[x]);
+      });
+      set.delete(ch);
+      return Array.from(set);
+    }
     const s = L.t2s[ch] || ch;
     const set = new Set([s, ...(L.s2t[s] || [])]); set.delete(ch);
     return Array.from(set);
@@ -125,8 +167,22 @@
     }
     clear() { if (!this.blocks.length) return; this.snap(); this.blocks = []; }
     undo() { const h = this.history.pop(); if (!h) return false; this.blocks = h; return true; }
-    setScript(s) { if (s === this.script) return; this.snap(); this.script = s; this.blocks.forEach((b) => { if (b.ch) b.ch = convertChar(b.ch, s); }); }
-    setDir(d) { this.dir = d === 'v' ? 'v' : 'h'; }
+    setScript(s) {
+      if (s === this.script) return;
+      this.snap(); this.script = s;
+      this.blocks.forEach((b) => {
+        if (!b.ch) return;
+        b.ch = isHan(b.ch) ? convertChar(b.ch, s) : convertPunct(b.ch, this.dir, s);
+      });
+    }
+    setDir(d) {
+      const next = d === 'v' ? 'v' : 'h';
+      if (next === this.dir) return;
+      const mapped = this.blocks.map((b) => (b.ch ? convertPunct(b.ch, next, this.script) : b.ch));
+      if (mapped.some((ch, i) => ch !== this.blocks[i].ch)) this.snap();
+      this.dir = next;
+      this.blocks.forEach((b, i) => { if (b.ch) b.ch = mapped[i]; });
+    }
   }
 
   // ---------- Printing plan (deterministic material variation) ----------
@@ -166,7 +222,7 @@
   const load = (storage) => { try { return deserialize(storage.getItem(KEY)); } catch (e) { return deserialize(null); } };
   const save = (storage, c) => { try { storage.setItem(KEY, serialize(c)); return true; } catch (e) { return false; } };
 
-  const api = { SIDE, CAPACITY, KEY, graphemes, isHan, isBlockable, segment, candidates, ingest, forms, variants, convertChar, ambiguous,
+  const api = { SIDE, CAPACITY, KEY, graphemes, isHan, isPunct, isBlockable, segment, candidates, ingest, forms, variants, convertChar, convertPunct, ambiguous,
     cellOf, indexOf, layout, forme, formeCell, printCell, reading, Composition, plan, hash, serialize, deserialize, load, save, lexicon: L };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.MT = api;
 })(typeof window !== 'undefined' ? window : globalThis);

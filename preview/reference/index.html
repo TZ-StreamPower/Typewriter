@@ -25,13 +25,27 @@
     <div id="homeui">
       <div id="homeTitle">PAGES</div><div id="homeSub">nothing written yet.</div>
       <button id="plus" aria-label="New page">+</button>
+      <button id="continue" hidden>continue last page</button>
     </div>
     <div id="placeholder"><small>a clean sheet</small><span>Type to print.</span></div>
   </div>
 
   <header id="header"><button id="back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
     <span id="counter">0 / 3,000</span>
-    <button id="share" aria-label="Share"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M6 11H5v9h14v-9h-1"/></svg></button></header>
+    <button id="share" aria-label="Export or share"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M6 11H5v9h14v-9h-1"/></svg></button></header>
+
+  <div id="sharemenu" hidden role="menu" aria-label="Export options">
+    <button type="button" data-export="png">Save PNG image</button>
+    <button type="button" data-export="txt">Download .txt</button>
+    <button type="button" data-export="copy">Copy text</button>
+    <button type="button" data-export="native" hidden>Share…</button>
+  </div>
+
+  <div id="findbar" hidden role="search" aria-label="Find on page">
+    <input id="findInput" type="search" placeholder="Find on sheet…" aria-label="Find text">
+    <span id="findCount">0</span>
+    <button type="button" id="findClose" aria-label="Close find">&times;</button>
+  </div>
 
   <!-- platen rail, carriage capsule and print head -->
   <div id="rail"><i class="cap l"></i><i class="cap r"></i></div>
@@ -48,9 +62,19 @@
     <button class="t" style="left:93%" data-id="knob" aria-label="Options"><svg viewBox="0 0 20 20"><circle class="f" cx="10" cy="10" r="7"/><circle class="w" cx="10" cy="10" r="3.2"/></svg></button>
   </nav>
 
-  <nav id="tabs"><button class="tab"><svg viewBox="0 0 20 20"><path class="f" d="M2.5 11l2-6.5h11l2 6.5v5h-15z"/></svg><span>Pages</span></button>
-    <button class="tab"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="6"/><path d="M10 6v4l3 2"/></svg><span>Studio</span></button></nav>
+  <nav id="tabs"><button class="tab" data-tab="pages"><svg viewBox="0 0 20 20"><path class="f" d="M2.5 11l2-6.5h11l2 6.5v5h-15z"/></svg><span>Pages</span></button>
+    <button class="tab" data-tab="studio"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="6"/><path d="M10 6v4l3 2"/></svg><span>Studio</span></button></nav>
 
+  <section id="archive" hidden aria-label="Saved pages">
+    <div class="arch-head">
+      <h2>PAGES ARCHIVE</h2>
+      <button type="button" id="archNew" class="arch-act">+ New sheet</button>
+      <button type="button" id="archClose" aria-label="Close archive">&times;</button>
+    </div>
+    <div id="archList"></div>
+  </section>
+
+  <div id="toast" role="status" aria-live="polite"></div>
   <div id="kb" class="light"></div>
   <div id="pop"></div>
 </div>

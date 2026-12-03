@@ -28,6 +28,7 @@
       <button data-dir="h" lang="zh-Hans" aria-label="Horizontal layout">横</button><button data-dir="v" lang="zh-Hans" aria-label="Vertical layout">竖</button>
     </div>
     <span class="grow"></span>
+    <button id="archiveBtn" class="ic" aria-label="Saved compositions"><svg viewBox="0 0 24 24"><path d="M4 13l2-7h12l2 7v6H4z"/><path d="M4 13h5l1.5 2h3L15 13h5"/></svg></button>
     <button id="undo" class="ic" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="M9 7L4.5 11.5 9 16M5 11.5h9a5 5 0 0 1 0 10h-3"/></svg></button>
     <button id="clear" class="ic" aria-label="Clear frame"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13"/></svg></button>
   </div>
@@ -94,11 +95,20 @@
     <div class="p" data-p="print" hidden>
       <div class="row">
         <button id="save" class="go solid">Save image</button>
-        <button id="share" class="txt" hidden>Share</button><span class="grow"></span>
-        <button id="again" class="txt">Another copy</button>
-        <button id="edit" class="txt">Edit type</button>
+        <button id="share" class="txt" hidden>Share</button>
+        <button id="copyText" class="txt">Copy</button><span class="grow"></span>
+        <button id="again" class="txt">Another</button>
+        <button id="edit" class="txt">Edit</button>
       </div>
     </div>
+  </section>
+  <section id="archive" hidden aria-label="Saved compositions">
+    <div class="arch-head">
+      <h2>ARCHIVE</h2>
+      <button type="button" id="archSave" class="txt">Save current</button>
+      <button type="button" id="archClose" class="ic" aria-label="Close archive">&times;</button>
+    </div>
+    <div id="archList"></div>
   </section>
   <div id="ghostDrag" aria-hidden="true"></div>
 </div>

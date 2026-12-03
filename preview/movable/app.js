@@ -113,7 +113,9 @@
 
   // ---------- inserting ----------
   function insertText(text, at) {
-    const pos = at == null ? S.cursor : at, made = comp.insertMany(pos, MT.graphemes(text));
+    const pos = at == null ? S.cursor : at;
+    const chars = MT.graphemes(text).map((g) => (g ? MT.convertPunct(g, comp.dir, comp.script) : g));
+    const made = comp.insertMany(pos, chars);
     if (!made.length) { say('The frame holds 36 blocks.'); setTimeout(() => say(''), 1800); return 0; }
     made.forEach((b) => fresh.add(b.id)); S.cursor = pos + made.length; S.sel = -1; Snd.tock(); render(); return made.length;
   }
@@ -192,7 +194,7 @@
   // ---------- drag & drop (tap-to-place alternatives exist for every drag) ----------
   let drag = null, lastDrag = 0;
   const justDragged = () => performance.now() - lastDrag < 350;
-  function startDrag(e, kind, payload, from) { if (e.button > 0 || S.stage !== 'set' || S.busy) return; drag = { id: e.pointerId, kind, payload, from, x0: e.clientX, y0: e.clientY, active: false }; }
+  function startDrag(e, kind, payload, from) { if (e.button > 0 || S.stage !== 'set' || S.busy) return; drag = { id: e.pointerId, kind, payload, from, fromTray: kind === 'new', x0: e.clientX, y0: e.clientY, active: false }; }
   function slotAt(x, y, move) {
     const r = bed.getBoundingClientRect(); if (x < r.left - 14 || x > r.right + 14 || y < r.top - 14 || y > r.bottom + 14) return null;
     const col = clamp(Math.floor((x - r.left) / G.cell), 0, MT.SIDE - 1), row = clamp(Math.floor((y - r.top) / G.cell), 0, MT.SIDE - 1), n = comp.blocks.length;
@@ -204,7 +206,9 @@
   window.addEventListener('pointermove', (e) => {
     if (!drag || e.pointerId !== drag.id) return;
     if (!drag.active) {
-      if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 8) return;
+      const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
+      if (drag.fromTray && (dy > 6 || (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 1.15))) { drag = null; return; }
+      if (Math.hypot(dx, dy) < 8) return;
       drag.active = true; dragEl.textContent = drag.payload || '空'; dragEl.classList.toggle('multi', MT.graphemes(drag.payload).length > 1); dragEl.style.display = 'block'; if (drag.el) drag.el.classList.add('drag'); Snd.pick();
     }
     e.preventDefault(); dragEl.style.transform = `translate(${e.clientX}px,${e.clientY}px) scale(1.1) rotate(-3deg)`;
@@ -283,10 +287,10 @@
   $('#toLift').onclick = guard(async () => {
     brush.classList.remove('on'); Snd.peel();
     printCanvas.width = printCanvas.height = 1200;
-    R.drawPrint(printCanvas, MT.plan(comp.blocks, comp.dir, S.ink, S.pressure, S.seed), { script: comp.script, seed: S.seed });
+    R.drawPrint(printCanvas, MT.plan(comp.blocks, comp.dir, S.ink, S.pressure, S.seed), { script: comp.script, dir: comp.dir, seed: S.seed });
     S.stage = 'print'; render();
     if (!reduced) await sheet.animate([{ transform: 'none' }, { transform: 'translateY(-3%) rotateX(-9deg) scale(1.03)', offset: .3 }, { transform: 'translateY(-1%) rotateY(180deg) scale(1.02)', offset: .8 }, { transform: 'rotateY(180deg)' }], { duration: 1150, easing: 'ease-in-out' }).finished;
-    sheet.classList.add('flipped'); Snd.done(); say('Fresh from the press'); $('#share').hidden = !(navigator.canShare && typeof File === 'function');
+    sheet.classList.add('flipped'); Snd.done(); archiveCurrent(true); say('Fresh from the press'); $('#share').hidden = !(navigator.canShare && typeof File === 'function');
   });
 
   // ---------- brush interaction (ink + press) ----------
@@ -348,11 +352,80 @@
   }
   $('#autoInk').onclick = () => auto('ink'); $('#autoPress').onclick = () => auto('press');
 
+  // ---------- local composition archive ----------
+  const ARCHIVE_KEY = 'typewriter.movable.archive.v1';
+  function loadArchive() {
+    try {
+      const list = JSON.parse(localStorage.getItem(ARCHIVE_KEY) || '[]');
+      return Array.isArray(list) ? list.filter((x) => x && Array.isArray(x.blocks) && x.blocks.length) : [];
+    } catch (e) { return []; }
+  }
+  function saveArchive(list) { try { localStorage.setItem(ARCHIVE_KEY, JSON.stringify(list.slice(0, 30))); } catch (e) { /* ignore */ } }
+  function archiveCurrent(silent) {
+    if (!comp.blocks.some((b) => b.ch)) { if (!silent) say('Set at least one block first'); return false; }
+    const list = loadArchive(), sig = comp.script + ':' + comp.dir + ':' + comp.text;
+    const filtered = list.filter((x) => (x.script + ':' + x.dir + ':' + MT.reading(x.blocks)) !== sig);
+    filtered.unshift({
+      id: 'm_' + Date.now().toString(36),
+      text: comp.text,
+      script: comp.script,
+      dir: comp.dir,
+      blocks: comp.blocks.map((b) => ({ ch: b.ch })),
+      seed: S.seed,
+      updatedAt: Date.now(),
+    });
+    saveArchive(filtered);
+    if (!silent) { Snd.pick(); say('Saved to archive'); setTimeout(() => say(''), 1600); }
+    return true;
+  }
+  function fmtTime(ts) {
+    try { return new Date(ts).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + ' · ' + new Date(ts).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }); }
+    catch (e) { return ''; }
+  }
+  function renderArchive() {
+    const list = loadArchive(), el = $('#archList');
+    el.textContent = '';
+    $('#archSave').disabled = !comp.blocks.some((b) => b.ch);
+    if (!list.length) {
+      const emp = document.createElement('div'); emp.className = 'arch-empty';
+      emp.textContent = 'No archived compositions yet.\nSave your frame or complete a print to store it here.';
+      el.appendChild(emp); return;
+    }
+    list.forEach((item) => {
+      const row = document.createElement('div'); row.className = 'arch-item';
+      const open = document.createElement('button'); open.type = 'button'; open.className = 'arch-open';
+      const txt = document.createElement('div'); txt.className = 'arch-text'; txt.lang = item.script === 't' ? 'zh-Hant' : 'zh-Hans';
+      txt.textContent = (item.text || MT.reading(item.blocks)).replace(/　/g, ' ');
+      const meta = document.createElement('div'); meta.className = 'arch-meta';
+      const tag = document.createElement('span'); tag.className = 'arch-tag';
+      tag.textContent = (item.script === 't' ? '繁' : '简') + '·' + (item.dir === 'v' ? '竖' : '横');
+      const info = document.createElement('span'); info.textContent = `${item.blocks.length} blocks · ${fmtTime(item.updatedAt)}`;
+      meta.append(tag, info); open.append(txt, meta);
+      open.onclick = () => {
+        if (comp.blocks.length) comp.snap();
+        const loaded = MT.deserialize(JSON.stringify({ v: 1, script: item.script, dir: item.dir, blocks: item.blocks.map((b) => b.ch) }));
+        comp.script = loaded.script; comp.dir = loaded.dir; comp.blocks = loaded.blocks;
+        S.sel = -1; S.cursor = comp.blocks.length; if (item.seed) S.seed = item.seed;
+        $('#archive').hidden = true; Snd.pick(); render(); renderLibrary(); refreshCands();
+      };
+      const del = document.createElement('button'); del.type = 'button'; del.className = 'arch-del'; del.innerHTML = '&times;'; del.setAttribute('aria-label', 'Delete composition');
+      del.onclick = () => { saveArchive(loadArchive().filter((x) => x.id !== item.id)); renderArchive(); };
+      row.append(open, del); el.appendChild(row);
+    });
+  }
+  $('#archiveBtn').onclick = () => { renderArchive(); $('#archive').hidden = false; };
+  $('#archClose').onclick = () => { $('#archive').hidden = true; };
+  $('#archSave').onclick = () => { if (archiveCurrent(false)) renderArchive(); };
+
   // ---------- export ----------
   const fileName = () => 'movable-type-' + new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '') + '.png';
   const toBlob = () => new Promise((res) => printCanvas.toBlob(res, 'image/png'));
   $('#save').onclick = async () => {
     const blob = await toBlob(); if (!blob) return; const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = fileName(); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
+    say('PNG saved'); setTimeout(() => say(''), 1500);
+  };
+  $('#copyText').onclick = async () => {
+    try { await navigator.clipboard.writeText(comp.text); say('Copied text'); setTimeout(() => say(''), 1500); } catch (e) { say('Copy unavailable'); }
   };
   $('#share').onclick = async () => {
     try { const blob = await toBlob(), f = new File([blob], fileName(), { type: 'image/png' }); if (navigator.canShare({ files: [f] })) await navigator.share({ files: [f] }); } catch (e) { /* user cancelled */ }
@@ -363,6 +436,7 @@
   window.addEventListener('resize', layout); if (window.visualViewport) { window.visualViewport.addEventListener('resize', layout); window.visualViewport.addEventListener('scroll', layout); }
   if (window.ResizeObserver) new ResizeObserver(() => layout()).observe(bench);
   layout(); render(); renderLibrary(); refreshCands();
+  if (params.get('archive') === '1') { renderArchive(); $('#archive').hidden = false; }
   if (!matchMedia('(pointer: coarse)').matches && params.get('focus') !== '0') ime.focus();
-  window.__mt = { S, comp, get cell() { return G.cell; }, lexicon: MT.lexicon.META, inkPixels: () => R.inkPixels(printCanvas) };   // test hooks (read-only use)
+  window.__mt = { S, comp, get cell() { return G.cell; }, lexicon: MT.lexicon.META, inkPixels: () => R.inkPixels(printCanvas), archiveCurrent };   // test hooks (read-only use)
 })();
