@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#241a13">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Movable Type">
+<meta name="format-detection" content="telephone=no">
+<title>Typewriter · Movable Type</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app" data-stage="set" data-dir="h">
+  <header id="top">
+    <a id="back" href="../" aria-label="Back to modes"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <ol id="steps" aria-label="Printing steps">
+      <li data-s="set">Set</li><li data-s="ink">Ink</li><li data-s="press">Press</li><li data-s="print">Print</li>
+    </ol>
+    <button id="snd" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path class="w" d="M15.5 9a4 4 0 0 1 0 6M18 6.8a7 7 0 0 1 0 10.4"/></svg></button>
+  </header>
+
+  <div id="bar">
+    <div class="seg" role="group" aria-label="Script">
+      <button data-script="s" lang="zh-Hans" aria-label="Simplified Chinese">简</button><button data-script="t" lang="zh-Hant" aria-label="Traditional Chinese">繁</button>
+    </div>
+    <div class="seg" role="group" aria-label="Layout">
+      <button data-dir="h" lang="zh-Hans" aria-label="Horizontal layout">横</button><button data-dir="v" lang="zh-Hans" aria-label="Vertical layout">竖</button>
+    </div>
+    <span class="grow"></span>
+    <button id="archiveBtn" class="ic" aria-label="Saved compositions"><svg viewBox="0 0 24 24"><path d="M4 13l2-7h12l2 7v6H4z"/><path d="M4 13h5l1.5 2h3L15 13h5"/></svg></button>
+    <button id="undo" class="ic" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="M9 7L4.5 11.5 9 16M5 11.5h9a5 5 0 0 1 0 10h-3"/></svg></button>
+    <button id="clear" class="ic" aria-label="Clear frame"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13"/></svg></button>
+  </div>
+
+  <main id="bench">
+    <div id="wrap">
+      <div id="frame" aria-label="Typesetting frame">
+        <div id="bed"><i id="cursor"></i></div>
+      </div>
+      <div id="brush" aria-hidden="true"></div>
+      <div id="sheet" aria-hidden="true">
+        <div class="face front"><canvas id="paperFront"></canvas><div id="ghost"></div></div>
+        <div class="face back"><canvas id="printCanvas" role="img" aria-label="The finished print"></canvas></div>
+      </div>
+      <div id="hint" role="status" aria-live="polite"></div>
+    </div>
+  </main>
+
+  <section id="panel">
+    <!-- SET -->
+    <div class="p" data-p="set">
+      <div id="actions" hidden>
+        <button id="aPrev" class="ic" aria-label="Move block earlier"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <button id="aNext" class="ic" aria-label="Move block later"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+        <span id="variants"></span><span class="grow"></span>
+        <button id="aQuad" class="txt" aria-label="Insert a blank spacer block after">空</button>
+        <button id="aDel" class="ic" aria-label="Remove block"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <div class="row tabs">
+        <button class="tab on" data-tab="type">Type</button><button class="tab" data-tab="lib">Library</button>
+        <span class="grow"></span>
+        <button id="toInk" class="go">Ink the type<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+      </div>
+      <div class="tabpane" data-tab="type">
+        <input id="ime" type="text" inputmode="text" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"
+          placeholder="Type pinyin or use a Chinese keyboard" aria-label="Chinese input: pinyin or system IME" lang="zh">
+        <div id="cands" aria-label="Candidates"></div>
+        <div class="note">Built-in Pinyin uses a small demonstration vocabulary. A system Chinese keyboard works with any character.</div>
+      </div>
+      <div class="tabpane" data-tab="lib" hidden>
+        <div id="groups" role="tablist" aria-label="Character groups"></div>
+        <div id="lib" aria-label="Character library"></div>
+      </div>
+    </div>
+    <!-- INK -->
+    <div class="p" data-p="ink" hidden>
+      <div class="meter"><i id="inkMeter"></i></div>
+      <div class="row">
+        <button class="prev" data-back aria-label="Back to typesetting"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <button id="autoInk" class="txt">Brush it for me</button><span class="grow"></span>
+        <button id="toPaper" class="go" disabled>Lay paper<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+      </div>
+    </div>
+    <!-- PRESS -->
+    <div class="p" data-p="press" hidden>
+      <div class="meter"><i id="pressMeter"></i></div>
+      <div class="row">
+        <button class="prev" data-back aria-label="Remove paper"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <button id="autoPress" class="txt">Rub it for me</button><span class="grow"></span>
+        <button id="toLift" class="go" disabled>Lift paper<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+      </div>
+    </div>
+    <!-- PRINT -->
+    <div class="p" data-p="print" hidden>
+      <div class="row">
+        <button id="save" class="go solid">Save image</button>
+        <button id="share" class="txt" hidden>Share</button>
+        <button id="copyText" class="txt">Copy</button><span class="grow"></span>
+        <button id="again" class="txt">Another</button>
+        <button id="edit" class="txt">Edit</button>
+      </div>
+    </div>
+  </section>
+  <section id="archive" hidden aria-label="Saved compositions">
+    <div class="arch-head">
+      <h2>ARCHIVE</h2>
+      <button type="button" id="archSave" class="txt">Save current</button>
+      <button type="button" id="archClose" class="ic" aria-label="Close archive">&times;</button>
+    </div>
+    <div id="archList"></div>
+  </section>
+  <div id="ghostDrag" aria-hidden="true"></div>
+</div>
+<script src="lexicon.js"></script>
+<script src="core.js"></script>
+<script src="render.js"></script>
+<script src="audio.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
